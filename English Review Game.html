@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<!-- saved from url=(0056)file:///C:/Users/AACI/Downloads/english_review_game.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Review Game</title>
+<link rel="stylesheet" href="./English Review Game_files/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f0; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
+  #app { width: 100%; max-width: 680px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 1.25rem; margin-bottom: 12px; }
+  .badge { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 8px; margin-bottom: 8px; font-weight: 500; }
+  .badge-purple { background: #EEEDFE; color: #3C3489; }
+  .badge-teal { background: #E1F5EE; color: #085041; }
+  .badge-coral { background: #FAECE7; color: #712B13; }
+  .badge-blue { background: #E6F1FB; color: #0C447C; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .badge-pink { background: #FBEAF0; color: #72243E; }
+  .badge-green { background: #EAF3DE; color: #27500A; }
+  .badge-red { background: #FCEBEB; color: #791F1F; }
+  h1 { font-size: 22px; font-weight: 500; color: #111; margin-bottom: 6px; }
+  h2 { font-size: 18px; font-weight: 500; color: #111; margin-bottom: 12px; }
+  h3 { font-size: 16px; font-weight: 500; color: #111; margin-bottom: 8px; }
+  p { font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 10px; }
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 1rem 0; }
+  .topic-btn { background: #fff; border: 0.5px solid #ddd; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 13px; color: #111; text-align: left; transition: background 0.15s; font-family: inherit; }
+  .topic-btn:hover { background: #f5f5f0; }
+  .topic-btn.selected { border: 2px solid #534AB7; background: #EEEDFE; color: #3C3489; }
+  .topic-btn .t-icon { font-size: 18px; display: block; margin-bottom: 4px; color: #888; }
+  .topic-btn.selected .t-icon { color: #534AB7; }
+  .btn-primary { background: #fff; border: 0.5px solid #bbb; border-radius: 8px; padding: 10px 20px; font-size: 15px; color: #111; cursor: pointer; font-family: inherit; }
+  .btn-primary:hover { background: #f5f5f0; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-start { font-size: 16px; padding: 12px 28px; width: 100%; margin-top: 8px; }
+  .progress-bar { height: 4px; background: #e8e8e5; border-radius: 4px; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; background: #534AB7; border-radius: 4px; transition: width 0.3s; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .q-num { font-size: 13px; color: #888; }
+  .q-score { font-size: 13px; font-weight: 500; color: #534AB7; }
+  .question-text { font-size: 17px; font-weight: 500; color: #111; margin-bottom: 1.25rem; line-height: 1.5; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option-btn { background: #fff; border: 0.5px solid #ddd; border-radius: 8px; padding: 12px 14px; cursor: pointer; font-size: 14px; color: #111; text-align: left; font-family: inherit; transition: all 0.15s; }
+  .option-btn:hover:not(:disabled) { background: #f5f5f0; }
+  .option-btn.correct { background: #EAF3DE; border-color: #3B6D11; color: #173404; }
+  .option-btn.wrong { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+  .option-btn:disabled { cursor: default; }
+  .feedback { margin-top: 1rem; padding: 12px 14px; border-radius: 8px; font-size: 14px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #EAF3DE; color: #27500A; border: 0.5px solid #639922; }
+  .feedback.bad { background: #FCEBEB; color: #791F1F; border: 0.5px solid #E24B4A; }
+  .next-btn { margin-top: 12px; width: 100%; display: none; }
+  .next-btn.show { display: block; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 1.25rem 0; }
+  .stat-card { background: #f5f5f0; border-radius: 8px; padding: 1rem; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 500; color: #111; }
+  .stat-label { font-size: 12px; color: #888; margin-top: 2px; }
+  .breakdown { margin-top: 1rem; }
+  .break-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 0.5px solid #eee; font-size: 13px; }
+  .break-row:last-child { border-bottom: none; }
+  .break-label { color: #555; }
+  .break-score { font-weight: 500; color: #111; }
+  .home-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .select-all-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  #selMsg { font-size: 13px; color: #534AB7; display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="home" class="screen active">
+    <div class="home-header">
+      <i class="ti ti-school" style="font-size:28px; color:#534AB7;" aria-hidden="true"></i>
+      <h1>English Review Game</h1>
+    </div>
+    <p>Choose the topics you want to practise, then start the quiz. 10 questions per round.</p>
+    <div class="select-all-row">
+      <button class="btn-primary" onclick="selectAll()" style="font-size:13px; padding:6px 14px;">Select all</button>
+      <button class="btn-primary" onclick="clearAll()" style="font-size:13px; padding:6px 14px;">Clear</button>
+    </div>
+    <div class="topic-grid" id="topicGrid"><button class="topic-btn"><i class="ti ti-user-check t-icon" aria-hidden="true"></i>Verb to be</button><button class="topic-btn"><i class="ti ti-clock t-icon" aria-hidden="true"></i>Present simple</button><button class="topic-btn"><i class="ti ti-help t-icon" aria-hidden="true"></i>Neg. &amp; questions</button><button class="topic-btn"><i class="ti ti-tag t-icon" aria-hidden="true"></i>Possessives</button><button class="topic-btn"><i class="ti ti-bowl t-icon" aria-hidden="true"></i>Food</button><button class="topic-btn"><i class="ti ti-briefcase t-icon" aria-hidden="true"></i>Professions</button><button class="topic-btn"><i class="ti ti-scale t-icon" aria-hidden="true"></i>Countable &amp; uncountable</button><button class="topic-btn"><i class="ti ti-world t-icon" aria-hidden="true"></i>Countries &amp; nationalities</button><button class="topic-btn"><i class="ti ti-pencil t-icon" aria-hidden="true"></i>Classroom objects</button><button class="topic-btn"><i class="ti ti-pointer t-icon" aria-hidden="true"></i>Demonstratives</button><button class="topic-btn"><i class="ti ti-users t-icon" aria-hidden="true"></i>Family</button><button class="topic-btn"><i class="ti ti-message-circle t-icon" aria-hidden="true"></i>Small talk</button><button class="topic-btn"><i class="ti ti-palette t-icon" aria-hidden="true"></i>Colours</button><button class="topic-btn"><i class="ti ti-stars t-icon" aria-hidden="true"></i>Common adjectives</button><button class="topic-btn"><i class="ti ti-bolt t-icon" aria-hidden="true"></i>Common verbs</button></div>
+    <p id="selMsg" style="display: none;">✓ <span id="selCount">0</span> topics selected</p>
+    <button class="btn-primary btn-start" onclick="startGame()">Start quiz →</button>
+  </div>
+
+  <div id="quiz" class="screen">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="q-meta">
+      <span class="q-num" id="qNum">Question 1 / 10</span>
+      <span class="q-score" id="qScore">0 correct</span>
+    </div>
+    <div class="card">
+      <div id="qBadge" class="badge badge-purple" style="margin-bottom:10px;"></div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="btn-primary next-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+  </div>
+
+  <div id="results" class="screen">
+    <h2>Quiz complete!</h2>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="rScore">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat-card"><div class="stat-num" id="rTotal">0</div><div class="stat-label">Questions</div></div>
+      <div class="stat-card"><div class="stat-num" id="rPct">0%</div><div class="stat-label">Score</div></div>
+    </div>
+    <div class="card">
+      <h3>By topic</h3>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn-primary" style="flex:1;" onclick="retryWrong()">Retry wrong answers</button>
+      <button class="btn-primary" style="flex:1;" onclick="goHome()">New game</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TOPICS = [
+  { id:'verb_be', label:'Verb to be', icon:'ti-user-check', badge:'badge-purple',
+    questions:[
+      { q:'Complete: "She ___ a teacher."', opts:['is','are','am','be'], a:0, exp:'She → is. Use "is" with he/she/it.' },
+      { q:'Which is correct?', opts:['They is happy','They are happy','They am happy','They be happy'], a:1, exp:'"They" uses "are".' },
+      { q:'Negative form of "I am sad."', opts:['I not am sad.','I am no sad.','I am not sad.','I amn\'t sad.'], a:2, exp:'I am not sad. → contracted: I\'m not sad.' },
+      { q:'"___ you a student?" — "Yes, I ___."', opts:['Are / am','Is / am','Are / are','Am / am'], a:0, exp:'Are you...? → Yes, I am.' },
+      { q:'Complete: "My parents ___ from Mexico."', opts:['is','am','are','be'], a:2, exp:'"My parents" = they → are.' },
+      { q:'Which sentence is WRONG?', opts:['He is not here.','She isn\'t late.','We aren\'t ready.','I isn\'t tired.'], a:3, exp:'"I isn\'t" is wrong. Correct: I am not / I\'m not.' },
+      { q:'"___ it cold today?" — "Yes, it ___."', opts:['Are / is','Is / is','Is / are','Am / is'], a:1, exp:'Is it...? → Yes, it is.' },
+      { q:'Choose the short form of "We are not teachers."', opts:['We aren\'t teachers.','We isn\'t teachers.','We amn\'t teachers.','We not are teachers.'], a:0, exp:'We are not → we aren\'t.' },
+    ]
+  },
+  { id:'present_simple', label:'Present simple', icon:'ti-clock', badge:'badge-teal',
+    questions:[
+      { q:'He ___ to work every day.', opts:['go','goes','going','goed'], a:1, exp:'He/she/it → add -s: goes.' },
+      { q:'She ___ (not watch) TV in the morning.', opts:['don\'t watch','doesn\'t watch','not watch','doesn\'t watches'], a:1, exp:'She + negative → doesn\'t + base verb.' },
+      { q:'___ they live in London?', opts:['Does','Is','Do','Are'], a:2, exp:'They → auxiliary "do" for questions.' },
+      { q:'Which is correct? (he, affirmative)', opts:['He play football.','He plays football.','He do play football.','He is play football.'], a:1, exp:'He + verb → add -s: plays.' },
+      { q:'The train ___ at 8 every morning.', opts:['leave','leaves','is leaving','leaved'], a:1, exp:'Routines → present simple. "It" → leaves.' },
+      { q:'"Does Maria speak French?" — "No, she ___."', opts:['don\'t','doesn\'t','isn\'t','not does'], a:1, exp:'"Does" question → "doesn\'t" in negative short answer.' },
+      { q:'They ___ (study) every night.', opts:['study','studies','studys','is study'], a:0, exp:'They → no -s: study.' },
+      { q:'___ your brother work on weekends?', opts:['Do','Does','Is','Has'], a:1, exp:'"Your brother" = he → Does.' },
+    ]
+  },
+  { id:'neg_questions', label:'Neg. & questions', icon:'ti-help', badge:'badge-blue',
+    questions:[
+      { q:'Make a question: "You like pizza."', opts:['Do you like pizza?','Are you like pizza?','You do like pizza?','Does you like pizza?'], a:0, exp:'With "you" → Do you...?' },
+      { q:'Negative: "She watches TV."', opts:['She doesn\'t watches TV.','She don\'t watch TV.','She doesn\'t watch TV.','She not watch TV.'], a:2, exp:'doesn\'t + base verb (no -s).' },
+      { q:'"___ he speak Spanish?" — "No, he ___."', opts:['Do / doesn\'t','Does / don\'t','Does / doesn\'t','Is / isn\'t'], a:2, exp:'Does he...? → No, he doesn\'t.' },
+      { q:'Which is a correct Yes/No question?', opts:['He goes to school?','Does he go to school?','Do he goes to school?','Is he go to school?'], a:1, exp:'Does + subject + base verb.' },
+      { q:'"They don\'t eat meat." — Is this ___ form?', opts:['affirmative','negative','question','exclamatory'], a:1, exp:'"Don\'t" makes it negative.' },
+      { q:'Ask about the subject: "___ your sister like cats?"', opts:['Do','Does','Is','Has'], a:1, exp:'"Your sister" = she → Does.' },
+      { q:'Correct the mistake: "Do she work here?"', opts:['Does she works here?','Does she work here?','Is she work here?','She does work here?'], a:1, exp:'She → Does. Base verb (no -s): work.' },
+    ]
+  },
+  { id:'possessives', label:'Possessives', icon:'ti-tag', badge:'badge-amber',
+    questions:[
+      { q:'___ bag is on the chair. (It belongs to her.)', opts:['Her','His','Their','Its'], a:0, exp:'She → her bag.' },
+      { q:'"This is ___ pen." (The pen belongs to me.)', opts:['my','me','mine','I'], a:0, exp:'"My" is a possessive adjective before a noun.' },
+      { q:'The cat licks ___ paw. (the cat\'s own paw)', opts:['his','her','their','its'], a:3, exp:'"Its" = possessive for things/animals (no apostrophe!).' },
+      { q:'Which is a possessive pronoun?', opts:['my','your','mine','their'], a:2, exp:'"Mine" replaces "my + noun": "This is mine."' },
+      { q:'"These books are ___." (belonging to us)', opts:['our','ours','us','we'], a:1, exp:'"Ours" is the possessive pronoun (no noun after it).' },
+      { q:'___ is this jacket? — It\'s Tom\'s.', opts:['Who','Whose','Which','Where'], a:1, exp:'"Whose" asks about possession.' },
+      { q:'Choose the possessive adjective for "they":', opts:['them','their','theirs','they\'re'], a:1, exp:'"Their" + noun: their house.' },
+      { q:'"The dog wagged ___ tail."', opts:['his','her','its','their'], a:2, exp:'For animals/objects → "its".' },
+    ]
+  },
+  { id:'food', label:'Food', icon:'ti-bowl', badge:'badge-green',
+    questions:[
+      { q:'Which is a VEGETABLE?', opts:['Apple','Carrot','Banana','Mango'], a:1, exp:'Carrot is a vegetable. The others are fruits.' },
+      { q:'Which food is a DAIRY product?', opts:['Bread','Cheese','Rice','Chicken'], a:1, exp:'Cheese is made from milk → dairy.' },
+      { q:'"I\'d like some ___." (a drink made from ground beans)', opts:['tea','juice','coffee','soup'], a:2, exp:'Coffee is made from roasted coffee beans.' },
+      { q:'Which is UNCOUNTABLE?', opts:['apple','egg','bread','sandwich'], a:2, exp:'"Bread" is uncountable. We say "some bread" not "a bread".' },
+      { q:'The opposite of "sweet" food is:', opts:['salty','heavy','raw','fresh'], a:0, exp:'"Salty" is the opposite of sweet.' },
+      { q:'Which meal do you eat in the morning?', opts:['Lunch','Dinner','Supper','Breakfast'], a:3, exp:'Breakfast is the morning meal.' },
+      { q:'"Pasta, rice and bread" are all ___:', opts:['proteins','carbohydrates','dairy','vegetables'], a:1, exp:'Pasta, rice, bread → carbohydrates.' },
+      { q:'Which is a FRUIT?', opts:['Onion','Potato','Strawberry','Broccoli'], a:2, exp:'Strawberry is a fruit.' },
+    ]
+  },
+  { id:'professions', label:'Professions', icon:'ti-briefcase', badge:'badge-coral',
+    questions:[
+      { q:'A person who fixes teeth is a:', opts:['doctor','nurse','dentist','vet'], a:2, exp:'A dentist takes care of your teeth.' },
+      { q:'A ___ works in a school and teaches students.', opts:['lawyer','teacher','engineer','pilot'], a:1, exp:'A teacher works in a school.' },
+      { q:'"She flies planes for a living." She is a ___:', opts:['mechanic','flight attendant','pilot','driver'], a:2, exp:'A pilot flies planes.' },
+      { q:'A person who draws plans for buildings is an ___:', opts:['artist','architect','engineer','electrician'], a:1, exp:'An architect designs buildings.' },
+      { q:'Which profession works in a hospital?', opts:['chef','programmer','nurse','journalist'], a:2, exp:'A nurse works in a hospital.' },
+      { q:'"He writes articles for a newspaper." He is a ___:', opts:['author','blogger','journalist','teacher'], a:2, exp:'A journalist writes for newspapers or news media.' },
+      { q:'A ___ cooks food in a restaurant.', opts:['waiter','chef','cashier','manager'], a:1, exp:'A chef prepares food in a kitchen.' },
+      { q:'What does a "vet" do?', opts:['treats sick animals','builds houses','drives taxis','sells clothes'], a:0, exp:'A vet (veterinarian) treats animals.' },
+    ]
+  },
+  { id:'countable', label:'Countable & uncountable', icon:'ti-scale', badge:'badge-pink',
+    questions:[
+      { q:'Which word can be used with "many"?', opts:['water','rice','chairs','milk'], a:2, exp:'"Many" goes with countable nouns: many chairs.' },
+      { q:'"There isn\'t ___ sugar in this tea."', opts:['many','a lot of','much','any two'], a:2, exp:'"Much" is used with uncountable nouns in negative/questions.' },
+      { q:'Which is COUNTABLE?', opts:['butter','money','book','flour'], a:2, exp:'"Book" → you can count books: one book, two books.' },
+      { q:'"How ___ apples do you want?"', opts:['much','many','any','some'], a:1, exp:'"How many" for countable nouns.' },
+      { q:'"Can I have ___ water, please?"', opts:['a','an','some','many'], a:2, exp:'"Some" is used with uncountable nouns in offers/requests.' },
+      { q:'Which sentence is CORRECT?', opts:['I need some informations.','I need some information.','I need an information.','I need many informations.'], a:1, exp:'"Information" is uncountable → no plural, no "an".' },
+      { q:'"There are ___ eggs in the fridge." (a small number)', opts:['a few','a little','much','any'], a:0, exp:'"A few" = small number of countable things.' },
+      { q:'"There is ___ milk left." (not much)', opts:['few','a few','little','a lot of'], a:2, exp:'"Little" = small amount of uncountable noun.' },
+    ]
+  },
+  { id:'countries', label:'Countries & nationalities', icon:'ti-world', badge:'badge-blue',
+    questions:[
+      { q:'The nationality of someone from Japan is:', opts:['Japanish','Japanesse','Japanese','Japanic'], a:2, exp:'Japan → Japanese.' },
+      { q:'Someone from Brazil speaks:', opts:['Spanish','Brazilian','Portuguese','French'], a:2, exp:'Brazil\'s official language is Portuguese.' },
+      { q:'The capital of Australia is:', opts:['Sydney','Melbourne','Brisbane','Canberra'], a:3, exp:'Canberra is the capital, not Sydney.' },
+      { q:'The nationality for France is:', opts:['Francish','French','Frencese','Frenchman'], a:1, exp:'France → French.' },
+      { q:'Which country is in South America?', opts:['Morocco','Thailand','Argentina','Portugal'], a:2, exp:'Argentina is in South America.' },
+      { q:'Someone from Germany is:', opts:['Germanian','Germanese','German','Germanish'], a:2, exp:'Germany → German.' },
+      { q:'Which is NOT a country?', opts:['Canada','London','Egypt','Peru'], a:1, exp:'London is a city (capital of the UK), not a country.' },
+      { q:'The nationality for China is:', opts:['Chinish','Chinese','Chinian','Chinic'], a:1, exp:'China → Chinese.' },
+    ]
+  },
+  { id:'classroom', label:'Classroom objects', icon:'ti-pencil', badge:'badge-green',
+    questions:[
+      { q:'You write on it with chalk. It is a ___:', opts:['notebook','whiteboard','blackboard','poster'], a:2, exp:'A blackboard is written on with chalk.' },
+      { q:'You use this to rub pencil marks off paper:', opts:['ruler','sharpener','eraser','pen'], a:2, exp:'An eraser (rubber) removes pencil marks.' },
+      { q:'A ___ is used to measure length.', opts:['pencil case','stapler','ruler','folder'], a:2, exp:'A ruler measures length.' },
+      { q:'Where do you keep pens and pencils?', opts:['backpack','notebook','pencil case','folder'], a:2, exp:'A pencil case holds pens, pencils, erasers, etc.' },
+      { q:'The teacher writes on the ___ with a marker.', opts:['ceiling','whiteboard','desk','floor'], a:1, exp:'Teachers write on the whiteboard with markers.' },
+      { q:'You ___ a book. (reading action)', opts:['write','read','listen','draw'], a:1, exp:'You read a book.' },
+      { q:'Which is a CLASSROOM OBJECT?', opts:['sofa','fridge','globe','bathtub'], a:2, exp:'A globe shows the world map and is found in classrooms.' },
+    ]
+  },
+  { id:'demonstratives', label:'Demonstratives', icon:'ti-pointer', badge:'badge-purple',
+    questions:[
+      { q:'"___ book here is mine." (singular, near)', opts:['That','Those','This','These'], a:2, exp:'"This" = singular + near.' },
+      { q:'"___ cars over there are expensive." (plural, far)', opts:['This','That','These','Those'], a:3, exp:'"Those" = plural + far.' },
+      { q:'"___ is my house." (the house you are pointing at nearby)', opts:['That','Those','This','These'], a:2, exp:'Singular near → "This".' },
+      { q:'"Are ___ your keys?" (plural, near)', opts:['that','this','those','these'], a:3, exp:'"These" = plural + near.' },
+      { q:'"___ woman over there is my teacher." (singular, far)', opts:['This','These','That','Those'], a:2, exp:'"That" = singular + far.' },
+      { q:'Demonstratives replace:', opts:['verbs','nouns','adjectives','adverbs'], a:1, exp:'Demonstratives point to nouns (people, places, things).' },
+      { q:'"I like ___ shoes on you!" (you\'re looking at the shoes the person is wearing)', opts:['those','that','this','these'], a:3, exp:'Plural + near (on the person in front of you) → "these".' },
+    ]
+  },
+  { id:'family', label:'Family', icon:'ti-users', badge:'badge-coral',
+    questions:[
+      { q:'Your mother\'s mother is your:', opts:['aunt','grandmother','sister-in-law','cousin'], a:1, exp:'Mother\'s mother = grandmother.' },
+      { q:'Your father\'s brother is your:', opts:['cousin','nephew','uncle','grandfather'], a:2, exp:'Father\'s brother = uncle.' },
+      { q:'A child with no siblings is an ___ child:', opts:['alone','only','single','lonely'], a:1, exp:'"Only child" = a child with no brothers or sisters.' },
+      { q:'Your brother\'s daughter is your:', opts:['niece','nephew','cousin','granddaughter'], a:0, exp:'Brother\'s daughter = niece.' },
+      { q:'The children of your aunt or uncle are your:', opts:['siblings','nephews','cousins','in-laws'], a:2, exp:'Aunt/uncle\'s children = cousins.' },
+      { q:'"Spouse" means:', opts:['parent','sibling','husband or wife','best friend'], a:2, exp:'"Spouse" = husband or wife.' },
+      { q:'Your son\'s wife is your:', opts:['sister-in-law','daughter-in-law','niece','stepdaughter'], a:1, exp:'Son\'s wife = daughter-in-law.' },
+    ]
+  },
+  { id:'small_talk', label:'Small talk', icon:'ti-message-circle', badge:'badge-amber',
+    questions:[
+      { q:'"How are you?" — Best response:', opts:['"I am fine, thank you!"','"My name is Tom."','"I go to school."','"Yes, I am."'], a:0, exp:'"How are you?" → "Fine, thanks!" or "I\'m great!"' },
+      { q:'To greet someone in the morning:', opts:['"Good night!"','"Good evening!"','"Good morning!"','"Good afternoon!"'], a:2, exp:'"Good morning" = morning greeting.' },
+      { q:'"Nice to meet you." — Response:', opts:['"Thank you!"','"Nice to meet you too!"','"You\'re welcome."','"I\'m fine."'], a:1, exp:'"Nice to meet you too!" is the natural response.' },
+      { q:'How do you ask someone\'s name politely?', opts:['"Say your name."','"Who are you?"','"What\'s your name?"','"Name?"'], a:2, exp:'"What\'s your name?" is polite and natural.' },
+      { q:'"Where are you from?" means:', opts:['What\'s your job?','What is your nationality/country?','How old are you?','Do you live here?'], a:1, exp:'"Where are you from?" asks about your country of origin.' },
+      { q:'To say goodbye, you say:', opts:['"Hello!"','"How are you?"','"Goodbye!"','"Please."'], a:2, exp:'"Goodbye!" or "Bye!" = farewell expression.' },
+      { q:'"___ is the weather like today?"', opts:['How','What','Where','Which'], a:1, exp:'"What is the weather like?" asks about the weather.' },
+    ]
+  },
+  { id:'colours', label:'Colours', icon:'ti-palette', badge:'badge-pink',
+    questions:[
+      { q:'Bananas are typically:', opts:['red','blue','yellow','green'], a:2, exp:'Ripe bananas are yellow.' },
+      { q:'The sky on a clear day is:', opts:['grey','blue','white','orange'], a:1, exp:'The sky is blue on a clear day.' },
+      { q:'"Red + Blue = ___"', opts:['green','orange','purple','brown'], a:2, exp:'Red + blue = purple.' },
+      { q:'Grass is normally:', opts:['brown','blue','white','green'], a:3, exp:'Grass is green.' },
+      { q:'What colour is a classic London bus?', opts:['blue','red','yellow','black'], a:1, exp:'London buses are red.' },
+      { q:'"Yellow + Blue = ___"', opts:['purple','orange','green','brown'], a:2, exp:'Yellow + blue = green.' },
+      { q:'Snow is:', opts:['white','grey','black','silver'], a:0, exp:'Snow is white.' },
+    ]
+  },
+  { id:'adjectives', label:'Common adjectives', icon:'ti-stars', badge:'badge-teal',
+    questions:[
+      { q:'The opposite of "big" is:', opts:['tall','small','heavy','wide'], a:1, exp:'"Small" is the opposite of "big".' },
+      { q:'The opposite of "hot" is:', opts:['warm','cool','cold','fresh'], a:2, exp:'"Cold" is the antonym of "hot".' },
+      { q:'"This film is very ___." (you didn\'t enjoy it)', opts:['interesting','boring','exciting','amazing'], a:1, exp:'"Boring" = not interesting/entertaining.' },
+      { q:'Which adjective describes size?', opts:['fast','loud','tall','happy'], a:2, exp:'"Tall" describes physical size/height.' },
+      { q:'"The test was ___." (students found it very hard)', opts:['easy','simple','difficult','beautiful'], a:2, exp:'"Difficult" = hard.' },
+      { q:'Choose the OPINION adjective:', opts:['round','wooden','red','wonderful'], a:3, exp:'"Wonderful" is an opinion. Round/wooden/red are fact adjectives.' },
+      { q:'"She is very ___." (she talks a lot, loves people)', opts:['shy','quiet','outgoing','sad'], a:2, exp:'"Outgoing" = sociable, extroverted.' },
+    ]
+  },
+  { id:'verbs', label:'Common verbs', icon:'ti-bolt', badge:'badge-red',
+    questions:[
+      { q:'The opposite of "buy" is:', opts:['sell','take','bring','lose'], a:0, exp:'"Sell" is the opposite of "buy".' },
+      { q:'"To ___ a book" = to look at and understand words:', opts:['write','read','see','watch'], a:1, exp:'"Read" a book.' },
+      { q:'Which verb goes with "a song"?', opts:['play','read','sing','draw'], a:2, exp:'You "sing" a song.' },
+      { q:'"She ___ the door." (she used a key)', opts:['opens','locks','breaks','knocks'], a:1, exp:'Using a key → "locks" or "unlocks". Best answer: locks.' },
+      { q:'Which verb means "to move fast on foot"?', opts:['walk','run','jump','swim'], a:1, exp:'"Run" = move fast on foot.' },
+      { q:'"To ___ a photo" = to take a picture:', opts:['make','do','take','get'], a:2, exp:'You "take" a photo.' },
+      { q:'The verb for using eyes to observe TV:', opts:['hear','look','watch','see'], a:2, exp:'You "watch" TV (focused attention).' },
+    ]
+  },
+];
+
+let selectedTopics = [];
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let history = [];
+let wrongBank = [];
+
+function renderTopics() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+  TOPICS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn' + (selectedTopics.includes(t.id) ? ' selected' : '');
+    btn.innerHTML = `<i class="ti ${t.icon} t-icon" aria-hidden="true"></i>${t.label}`;
+    btn.onclick = () => toggleTopic(t.id, btn);
+    grid.appendChild(btn);
+  });
+  updateSelMsg();
+}
+
+function toggleTopic(id, btn) {
+  if (selectedTopics.includes(id)) {
+    selectedTopics = selectedTopics.filter(x => x !== id);
+    btn.classList.remove('selected');
+  } else {
+    selectedTopics.push(id);
+    btn.classList.add('selected');
+  }
+  updateSelMsg();
+}
+
+function selectAll() { selectedTopics = TOPICS.map(t => t.id); renderTopics(); }
+function clearAll() { selectedTopics = []; renderTopics(); }
+
+function updateSelMsg() {
+  const msg = document.getElementById('selMsg');
+  const cnt = document.getElementById('selCount');
+  if (selectedTopics.length > 0) { msg.style.display = 'block'; cnt.textContent = selectedTopics.length; }
+  else { msg.style.display = 'none'; }
+}
+
+function buildQuestionPool(topicIds) {
+  let pool = [];
+  topicIds.forEach(id => {
+    const t = TOPICS.find(x => x.id === id);
+    if (t) t.questions.forEach(q => pool.push({ ...q, topic: t.label, badge: t.badge }));
+  });
+  return pool;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startGame(pool) {
+  if (!pool) {
+    if (selectedTopics.length === 0) { alert('Please select at least one topic!'); return; }
+    const fullPool = shuffle(buildQuestionPool(selectedTopics));
+    questions = fullPool.slice(0, 10);
+  } else {
+    questions = shuffle(pool).slice(0, Math.min(10, pool.length));
+  }
+  current = 0; score = 0; answered = false; history = []; wrongBank = [];
+  show('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+  document.getElementById('progressFill').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Question ' + (current + 1) + ' / ' + total;
+  document.getElementById('qScore').textContent = score + ' correct';
+  document.getElementById('qBadge').className = 'badge ' + (q.badge || 'badge-purple');
+  document.getElementById('qBadge').textContent = q.topic;
+  document.getElementById('questionText').textContent = q.q;
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').className = 'btn-primary next-btn';
+  answered = false;
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  const correct = i === q.a;
+  btns[i].classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) btns[q.a].classList.add('correct');
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (correct ? 'ok' : 'bad');
+  fb.textContent = (correct ? '✓ Correct! ' : '✗ Not quite. ') + q.exp;
+  if (correct) score++;
+  history.push({ topic: q.topic, correct });
+  if (!correct) wrongBank.push(q);
+  document.getElementById('nextBtn').className = 'btn-primary next-btn show';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) { showResults(); return; }
+  renderQuestion();
+}
+
+function showResults() {
+  show('results');
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('rScore').textContent = score;
+  document.getElementById('rTotal').textContent = total;
+  document.getElementById('rPct').textContent = pct + '%';
+  const byTopic = {};
+  history.forEach(h => {
+    if (!byTopic[h.topic]) byTopic[h.topic] = { correct: 0, total: 0 };
+    byTopic[h.topic].total++;
+    if (h.correct) byTopic[h.topic].correct++;
+  });
+  const breakdown = document.getElementById('breakdown');
+  breakdown.innerHTML = '';
+  Object.entries(byTopic).forEach(([topic, data]) => {
+    const row = document.createElement('div');
+    row.className = 'break-row';
+    row.innerHTML = `<span class="break-label">${topic}</span><span class="break-score">${data.correct}/${data.total}</span>`;
+    breakdown.appendChild(row);
+  });
+}
+
+function retryWrong() {
+  if (wrongBank.length === 0) { alert('No wrong answers to retry!'); return; }
+  startGame([...wrongBank]);
+}
+
+function goHome() { show('home'); renderTopics(); }
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+renderTopics();
+</script>
+
+
+</body></html>
